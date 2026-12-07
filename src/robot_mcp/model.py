@@ -19,6 +19,7 @@ from robot_mcp.enums import (
     I_LT_BAR_SECTION,
     I_LT_SUPPORT,
     I_PT_FRAME_2D,
+    I_PT_FRAME_3D,
 )
 
 
@@ -29,12 +30,18 @@ class RobotModel:
         self.created_project = False
 
     def new_frame_2d(self) -> None:
+        self._new_project(I_PT_FRAME_2D)
+
+    def new_frame_3d(self) -> None:
+        self._new_project(I_PT_FRAME_3D)
+
+    def _new_project(self, project_type: int) -> None:
         if not self.allow_new_project:
             raise RuntimeError(
                 "Project.New sustituye el proyecto abierto. "
                 "Repite la llamada con allow_new_project=true."
             )
-        self.robot.Project.New(I_PT_FRAME_2D)  # type: ignore[attr-defined]
+        self.robot.Project.New(project_type)  # type: ignore[attr-defined]
         self.created_project = True
 
     def node(self, number: int, x: float, y: float, z: float) -> None:
@@ -110,8 +117,18 @@ class RobotModel:
         }
 
 
+_robot = None
+
+
+def connected_robot():
+    """Referencia ya adquirida en el hilo STA, sin iniciar otra aplicación."""
+    return _robot
+
+
 def connect() -> object:
+    global _robot
     robot = win32com.client.Dispatch("Robot.Application")
     robot.Visible = True
     robot.Interactive = False
+    _robot = robot
     return robot

@@ -11,6 +11,7 @@ import logging
 import win32com.client
 
 from robot_mcp.enums import I_LT_BAR_SECTION, I_UT_STRUCTURE_DIMENSION
+from robot_mcp.model import connected_robot
 from robot_mcp.session import run_on_robot_thread
 from robot_mcp.units import mm_per_project_unit, mm_to_project, project_to_mm
 
@@ -27,6 +28,14 @@ def _com_text(exc: BaseException) -> str:
 
 
 def _attach():
+    robot = connected_robot()
+    if robot is not None:
+        try:
+            robot.Project.IsActive
+        except Exception:  # noqa: BLE001 - intentar ROT si la referencia caducó
+            pass
+        else:
+            return robot
     try:
         return win32com.client.GetActiveObject("Robot.Application")
     except Exception as exc:  # noqa: BLE001
@@ -35,7 +44,7 @@ def _attach():
 
 def _unit_name(robot: object) -> tuple[str, float | None]:
     units = robot.Project.Preferences.Units  # type: ignore[attr-defined]
-    name = str(units.GetName(I_UT_STRUCTURE_DIMENSION))
+    name = str(units.Get(I_UT_STRUCTURE_DIMENSION).Name)
     try:
         coeff = float(units.GetCoeff(I_UT_STRUCTURE_DIMENSION))
     except Exception:  # noqa: BLE001
