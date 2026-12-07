@@ -43,7 +43,7 @@ def _material(labels):
     data.E = 2_100_000 * 98_066.5  # kgf/cm² en Pa, memoria del proyecto
     data.NU = 0.30
     data.LX = 12e-6
-    data.RO = 7850.0
+    data.RO = 7850.0 * 9.80665  # Robot lee peso específico en N/m³.
     data.RE = 3450 * 98_066.5
     data.RT = 4570 * 98_066.5
     labels.Store(label)

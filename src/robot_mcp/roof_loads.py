@@ -30,11 +30,14 @@ class RoofLineLoad:
 
 def distribute_roof_zones(
     frame: Frame, zones: list[RoofZone], *, eave_y: float, ridge_z: float, fall: float,
+    allowed_bars: set[int] | None = None, preferred_bars: set[int] = frozenset(),
 ) -> list[RoofLineLoad]:
     # Los ejes de sección del modelo incluyen desviaciones de unos micrómetros.
     points = {number: tuple(round(x / 1000, 5) for x in xyz) for number, xyz in frame.nodes.items()}
     lines = []
     for number, bar in enumerate(frame.bars, 1):
+        if allowed_bars is not None and number not in allowed_bars:
+            continue
         x1, y1, z1 = points[bar.start]
         x2, y2, z2 = points[bar.end]
         if x1 == x2 or y1 != y2 or abs(z1 - z2) > 0.0005:
@@ -53,7 +56,13 @@ def distribute_roof_zones(
         cuts.update(x for left, right, _, _ in lines for x in (left, right) if x0 < x < x1)
         cuts = sorted(cuts)
         for left, right in zip(cuts, cuts[1:]):
-            support = sorted((y, number) for a, b, y, number in lines if a <= left and b >= right)
+            support_by_y = {}
+            for a, b, y, number in lines:
+                if a <= left and b >= right:
+                    old = support_by_y.get(y)
+                    if old is None or number in preferred_bars:
+                        support_by_y[y] = number
+            support = sorted(support_by_y.items())
             covered = 0.0
             transverse_moment = 0.0
             for (low, low_bar), (high, high_bar) in zip(support, support[1:]):
