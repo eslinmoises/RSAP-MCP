@@ -35,6 +35,17 @@ Herramientas: `robot_get_installation`, `robot_get_units`, `robot_get_structure`
 - Windows con Autodesk Robot Structural Analysis Professional 2026 instalado y con licencia válida.
 - Python 3.10 o superior.
 
+## Importar espectros de respuesta
+
+Abre un RTD con un caso modal en Robot. Llama a `robot_run_script` con
+`name: "import_response_spectra"`, `allow_new_project: true` y los parámetros
+`base` (RTD activo), `output` (ruta de una nueva copia), `modal_case` (número del
+caso modal) y `spectra`. Cada entrada de `spectra` contiene `number`, `name`,
+`axis` (X, Y o Z) y `points_si` (pares de período en segundos y aceleración en
+m/s²). El amortiguamiento opcional `damping` se expresa como fracción y vale
+0,05 por defecto. El script guarda los casos. Ejecuta el análisis aparte en
+Robot para comprobar las respuestas.
+
 ## Contribuir
 
 Las aportaciones son bienvenidas: abre un issue o un pull request. Las specs de `specs/` describen el alcance y las decisiones del proyecto.
