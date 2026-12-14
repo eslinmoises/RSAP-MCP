@@ -3,3 +3,38 @@ __pycache__/
 .venv/
 *.egg-info/
 .pytest_cache/
+
+# Configuración local de agentes y editores (rutas y servidores propios)
+.claude/
+.cursor/
+.vscode/
+.idea/
+.mcp.json
+.env
+.env.*
+
+# Modelos y resultados de proyectos reales: solo en local
+outputs/
+*.rtd
+*.RT_
+*.rtd~
+*.bak
+*.rvt
+*.rfa
+*.rte
+*.ifc
+*.dwg
+*.xlsx
+*.xls
+*.pdf
+
+# Extracciones y controles de modelo en la raíz (JSON/CSV de trabajo)
+/*.json
+/*.csv
+
+# Contexto de sesiones de proyecto (no forma parte del motor del MCP)
+*[Gg]alpon*
+*[Cc][Ee][Cc][Aa][Tt]*
+scripts/apply_purlin_roof_live.py
+scripts/check_gravity_reactions.py
+scripts/inspect_reference_loads.py
